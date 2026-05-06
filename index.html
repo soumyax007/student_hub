@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Hub - Smart Study &amp; Productivity Portal</title>
+  <meta name="description" content="Student Hub is a smart study and productivity portal with Pomodoro timer, task management, ambient music, and focus mode.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- Background Layers -->
+<div class="bg-layer bg-city"></div>
+<div class="bg-layer bg-meadow hidden"></div>
+<div class="bg-layer bg-sunset hidden"></div>
+
+<!-- App -->
+<div id="app">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <div class="brand">Student<span class="accent">Hub</span></div>
+      <span id="clock">00:00</span>
+      <span id="bg-label">Night City</span>
+    </div>
+    <div class="header-right">
+      <span id="user-greeting" style="font-size:0.85rem;font-weight:600;"></span>
+      <button class="flocus-btn" onclick="openFocusMode()" title="Focus Mode">
+        Go to Flocus &#8594;
+      </button>
+      <button class="fullscreen-btn" onclick="toggleFullscreen()" title="Toggle Fullscreen">
+        &#x26F6;
+      </button>
+      <button class="icon-btn" onclick="openSettings()" title="Settings">&#9881;</button>
+      <button class="icon-btn" id="login-btn-header" onclick="openAuth()" title="Sign In">&#x1F464;</button>
+      <button class="icon-btn" id="logout-btn-header" onclick="doLogout()" title="Sign Out" style="display:none;">&#x2716;</button>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="nav-bar">
+    <button class="nav-tab active" onclick="showModule('timer', this)">Timer</button>
+    <button class="nav-tab" onclick="showModule('tasks', this)">Tasks</button>
+    <button class="nav-tab" onclick="showModule('music', this)">Music</button>
+    <button class="nav-tab" onclick="showModule('contact', this)">Contact</button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- Timer Module -->
+    <section id="mod-timer" class="module active">
+      <div class="timer-wrap glass-card">
+        <div class="timer-tabs">
+          <button class="timer-tab active" onclick="setTimerMode('pomodoro')">Pomodoro</button>
+          <button class="timer-tab" onclick="setTimerMode('short')">Short Break</button>
+          <button class="timer-tab" onclick="setTimerMode('long')">Long Break</button>
+        </div>
+        <div id="timer-display">25:00</div>
+        <div class="timer-controls">
+          <button id="timer-start-btn" class="timer-btn primary" onclick="toggleTimer()">Start</button>
+          <button class="timer-btn secondary" onclick="resetTimer()">Reset</button>
+        </div>
+        <div id="pomo-dots" class="pomo-dots">
+          <div class="pomo-dot"></div>
+          <div class="pomo-dot"></div>
+          <div class="pomo-dot"></div>
+          <div class="pomo-dot"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tasks Module -->
+    <section id="mod-tasks" class="module">
+      <div class="glass-card">
+        <h3 style="margin-bottom:16px;">Task Manager</h3>
+        <div class="task-header">
+          <input id="task-text" class="task-input" placeholder="Add a new task..." onkeydown="if(event.key==='Enter')addTask()">
+          <input id="task-due" type="date" class="task-input-date">
+          <button class="add-btn" onclick="addTask()">Add</button>
+        </div>
+        <div class="filter-bar">
+          <button class="filter-btn active" onclick="filterTasks('all', this)">All</button>
+          <button class="filter-btn" onclick="filterTasks('pending', this)">Pending</button>
+          <button class="filter-btn" onclick="filterTasks('done', this)">Done</button>
+        </div>
+        <div id="task-list"></div>
+      </div>
+    </section>
+
+    <!-- Music Module -->
+    <section id="mod-music" class="module">
+      <div class="music-wrap glass-card">
+        <div class="music-player">
+          <div id="music-track-name" style="font-weight:600;font-size:1.05rem;margin-bottom:6px;">--</div>
+          <div class="music-controls">
+            <button class="music-btn" onclick="prevTrack()">&#9664;</button>
+            <button id="play-btn" class="music-btn play-main" onclick="toggleMusic()">&#9654;</button>
+            <button class="music-btn" onclick="nextTrack()">&#9654;</button>
+          </div>
+          <div class="volume-wrap">
+            <label>Vol</label>
+            <input type="range" min="0" max="1" step="0.05" value="0.4" oninput="setVolume(this.value)">
+          </div>
+        </div>
+        <div id="track-list" style="margin-top:20px;"></div>
+        <audio id="audioPlayer" loop></audio>
+      </div>
+    </section>
+
+    <!-- Contact Module -->
+    <section id="mod-contact" class="module">
+      <div class="contact-wrap glass-card">
+        <h3 style="margin-bottom:16px;">Get in Touch</h3>
+        <div id="contact-form-wrap">
+          <div class="contact-grid">
+            <div class="contact-row">
+              <input id="c-name" class="contact-input" placeholder="Your Name">
+              <input id="c-email" class="contact-input" placeholder="Email Address">
+            </div>
+            <input id="c-subject" class="contact-input" placeholder="Subject">
+            <textarea id="c-msg" class="contact-input" placeholder="Your message..."></textarea>
+            <button class="add-btn" onclick="submitContact()">Send Message</button>
+          </div>
+        </div>
+        <div id="contact-success" class="contact-success">
+          <h3>Message Sent Successfully</h3>
+          <p style="color:var(--text-muted);">We'll get back to you soon.</p>
+          <button class="add-btn" style="margin-top:16px;" onclick="resetContact()">Send Another</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>Built by Soumyadip Debnath &mdash; South Asian University &nbsp;|&nbsp;
+    <a href="https://github.com/soumyax007/student_hub" target="_blank" rel="noopener">GitHub Repo</a></p>
+  </footer>
+
+</div>
+
+<!-- Auth Modal (optional) -->
+<div id="authModal" class="auth-modal">
+  <div class="auth-card">
+    <h2>Welcome to StudentHub</h2>
+    <div class="auth-tabs">
+      <button class="tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="tab-btn" onclick="switchAuthTab('register')">Sign Up</button>
+    </div>
+    <div id="login-form" class="auth-form">
+      <input id="login-email" class="auth-input" type="email" placeholder="Email">
+      <input id="login-pass" class="auth-input" type="password" placeholder="Password">
+      <div id="login-err" class="auth-err"></div>
+      <button class="auth-btn" onclick="doLogin()">Sign In</button>
+    </div>
+    <div id="register-form" class="auth-form" style="display:none;">
+      <input id="reg-name" class="auth-input" placeholder="Full Name">
+      <input id="reg-email" class="auth-input" type="email" placeholder="Email">
+      <input id="reg-pass" class="auth-input" type="password" placeholder="Password (6+ chars)">
+      <div id="reg-err" class="auth-err"></div>
+      <button class="auth-btn" onclick="doRegister()">Create Account</button>
+    </div>
+    <span class="auth-dismiss" onclick="closeAuth()">Continue without signing in</span>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Settings</h2>
+      <button class="modal-close" onclick="closeSettings()">&#10005;</button>
+    </div>
+    <div class="settings-nav">
+      <button class="settings-nav-item active" onclick="switchSettingsTab('timer-cfg', this)">Timer</button>
+      <button class="settings-nav-item" onclick="switchSettingsTab('appearance', this)">Appearance</button>
+      <button class="settings-nav-item" onclick="switchSettingsTab('music-cfg', this)">Music</button>
+      <button class="settings-nav-item" onclick="switchSettingsTab('account', this)">Account</button>
+    </div>
+
+    <!-- Timer Settings -->
+    <div id="set-timer-cfg" class="settings-section active">
+      <div class="set-group">
+        <label>Pomodoro (min)</label>
+        <input id="set-pomodoro" type="number" min="1" max="120" value="25">
+      </div>
+      <div class="set-group">
+        <label>Short Break (min)</label>
+        <input id="set-short" type="number" min="1" max="30" value="5">
+      </div>
+      <div class="set-group">
+        <label>Long Break (min)</label>
+        <input id="set-long" type="number" min="1" max="60" value="15">
+      </div>
+      <div class="toggle-row">
+        <span>Auto Sequence</span>
+        <div id="seq-toggle" class="toggle on" onclick="toggleSeq()"></div>
+      </div>
+      <div class="toggle-row">
+        <span>Notifications</span>
+        <div id="notif-toggle" class="toggle" onclick="toggleNotif()"></div>
+      </div>
+    </div>
+
+    <!-- Appearance Settings -->
+    <div id="set-appearance" class="settings-section">
+      <div class="set-group">
+        <label>Background Theme</label>
+        <div class="bg-thumbs">
+          <div id="thumb-city" class="bg-thumb selected" onclick="setBg('city')" style="background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);">
+            <span class="bg-thumb-label">Night City</span>
+          </div>
+          <div id="thumb-meadow" class="bg-thumb" onclick="setBg('meadow')" style="background-image:url('assets/images/theme-meadow.jpg');">
+            <span class="bg-thumb-label">Meadow</span>
+          </div>
+          <div id="thumb-sunset" class="bg-thumb" onclick="setBg('sunset')" style="background-image:url('assets/images/theme-sunset.jpg');">
+            <span class="bg-thumb-label">Sunset</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Music Settings -->
+    <div id="set-music-cfg" class="settings-section">
+      <div class="toggle-row">
+        <span>Background Music</span>
+        <div id="music-toggle" class="toggle" onclick="toggleMusicSetting()"></div>
+      </div>
+      <div id="track-list" style="margin-top:12px;"></div>
+    </div>
+
+    <!-- Account Settings -->
+    <div id="set-account" class="settings-section">
+      <div class="account-info">
+        <p><strong id="account-name">Guest</strong></p>
+        <p id="account-email">Not signed in</p>
+      </div>
+      <button class="save-btn" onclick="saveSettings()">Save Settings</button>
+      <button class="danger-btn" onclick="resetAll()">Reset All Data</button>
+    </div>
+
+    <button class="save-btn" onclick="saveSettings()">Save &amp; Close</button>
+  </div>
+</div>
+
+<!-- Focus Mode Overlay -->
+<div id="focusOverlay" class="focus-overlay">
+  <button class="focus-exit" onclick="closeFocusMode()" title="Exit Focus Mode">&#10005;</button>
+  <div class="focus-label">Focus Mode</div>
+  <div class="focus-mode-tabs">
+    <button class="focus-mode-tab active" onclick="setFocusMode('pomodoro')">Pomodoro</button>
+    <button class="focus-mode-tab" onclick="setFocusMode('short')">Short</button>
+    <button class="focus-mode-tab" onclick="setFocusMode('long')">Long</button>
+  </div>
+  <div id="focus-timer-display" class="focus-timer">25:00</div>
+  <div class="focus-controls">
+    <button id="focus-start-btn" class="focus-btn primary" onclick="toggleFocusTimer()">Start</button>
+    <button class="focus-btn secondary" onclick="resetFocusTimer()">Reset</button>
+  </div>
+  <div id="focus-pomo-dots" class="focus-pomo-dots">
+    <div class="focus-pomo-dot"></div>
+    <div class="focus-pomo-dot"></div>
+    <div class="focus-pomo-dot"></div>
+    <div class="focus-pomo-dot"></div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
