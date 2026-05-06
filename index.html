@@ -1,285 +1,291 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Student Hub – Smart Study &amp; Productivity Portal</title>
-<meta name="description" content="Student Hub – a study timer, task manager, notes, birthday reminders and ambient music in one portal.">
-<link rel="stylesheet" href="css/styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Hub – Smart Study &amp; Productivity Portal</title>
+  <meta name="description"
+    content="Student Hub – study timer, task manager, dashboard and ambient music in one portal.">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
+
 <body>
 
-<!-- Backgrounds -->
-<div class="bg-layer bg-city"></div>
-<div class="bg-layer bg-meadow hidden"></div>
-<div class="bg-layer bg-sunset hidden"></div>
+  <!-- Backgrounds -->
+  <div class="bg-layer bg-city"></div>
+  <div class="bg-layer bg-meadow hidden"></div>
+  <div class="bg-layer bg-sunset hidden"></div>
 
-<!-- Login Screen -->
-<div id="login-screen" style="position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.65);backdrop-filter:blur(12px)">
-  <div class="login-card">
-    <h2>Welcome to Student Hub</h2>
-    <div class="auth-tabs">
-      <button class="tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
-      <button class="tab-btn" onclick="switchAuthTab('register')">Sign Up</button>
+  <div id="app">
+
+    <!-- Top Nav Bar -->
+    <nav class="top-nav">
+      <button class="nav-tab" onclick="showPage('dashboard',this)">Dashboard</button>
+      <button class="nav-tab active" onclick="showPage('timer',this)">Study Timer</button>
+      <button class="nav-tab" onclick="showPage('tasks',this)">Tasks</button>
+      <button class="nav-tab" onclick="showPage('contact',this)">Contact</button>
+    </nav>
+
+    <!-- ===== TIMER PAGE ===== -->
+    <div id="page-timer" class="page timer-page active">
+      <div class="timer-tabs">
+        <button class="timer-tab active" onclick="setTimerMode('pomodoro')">Pomodoro</button>
+        <button class="timer-tab" onclick="setTimerMode('short')">Short Break</button>
+        <button class="timer-tab" onclick="setTimerMode('long')">Long Break</button>
+      </div>
+      <div id="timer-display">25:00</div>
+      <div id="pomo-dots" class="pomo-dots">
+        <div class="pomo-dot"></div>
+        <div class="pomo-dot"></div>
+        <div class="pomo-dot"></div>
+        <div class="pomo-dot"></div>
+      </div>
+      <div class="timer-row">
+        <button class="timer-icon-btn" onclick="resetTimer()" title="Reset">&#8634;</button>
+        <button id="timer-start-btn" class="timer-btn-start" onclick="toggleTimer()">start</button>
+        <button class="timer-icon-btn" onclick="openSettings()" title="Settings">&#9881;</button>
+      </div>
+      <div class="timer-hint">Complete 4 pomodoros, then take a long break</div>
     </div>
-    <div id="login-form" class="auth-form">
-      <input id="login-email" class="auth-input" type="email" placeholder="Email">
-      <input id="login-pass" class="auth-input" type="password" placeholder="Password">
-      <div id="login-err" class="auth-err"></div>
-      <button class="auth-btn" onclick="doLogin()">Log in</button>
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <div id="page-dashboard" class="page dash-page">
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle" id="dash-date"></p>
+      <div class="dash-stats">
+        <div class="stat-card">
+          <div class="stat-num" id="stat-sessions">0</div>
+          <div class="stat-label">Sessions Today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-tasks">0</div>
+          <div class="stat-label">Tasks Done</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-total">0</div>
+          <div class="stat-label">Total Tasks</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-pending">0</div>
+          <div class="stat-label">Pending</div>
+        </div>
+      </div>
+      <div class="dash-glass">
+        <div class="dash-row">
+          <span class="dash-row-label">Daily Task Progress</span>
+          <span class="dash-row-val" id="prog-label">0 / 0</span>
+        </div>
+        <div class="prog-bar">
+          <div id="prog-fill" class="prog-fill" style="width:0"></div>
+        </div>
+        <div class="section-label">Upcoming Tasks</div>
+        <div id="upcoming-tasks"></div>
+      </div>
     </div>
-    <div id="register-form" class="auth-form" style="display:none">
-      <input id="reg-name" class="auth-input" placeholder="Full Name">
-      <input id="reg-email" class="auth-input" type="email" placeholder="Email">
-      <input id="reg-pass" class="auth-input" type="password" placeholder="Password (6+ chars)">
-      <div id="reg-err" class="auth-err"></div>
-      <button class="auth-btn" onclick="doRegister()">Create Account</button>
+
+    <!-- ===== TASKS PAGE ===== -->
+    <div id="page-tasks" class="page task-page">
+      <h1 class="page-title">Task Manager</h1>
+      <p class="page-subtitle">Stay on top of your daily goals</p>
+      <div class="task-glass">
+        <div class="task-header">
+          <input id="task-text" class="task-input" placeholder="Add a new task..."
+            onkeydown="if(event.key==='Enter')addTask()">
+          <input id="task-due" type="date" class="task-input-date">
+          <button class="add-btn" onclick="addTask()">+ Add</button>
+        </div>
+        <div class="filter-bar">
+          <button class="filter-btn active" onclick="filterTasks('all',this)">All</button>
+          <button class="filter-btn" onclick="filterTasks('pending',this)">Pending</button>
+          <button class="filter-btn" onclick="filterTasks('done',this)">Done</button>
+        </div>
+      </div>
+      <div id="task-list" class="task-list-area"></div>
     </div>
-    <span class="skip-login" onclick="skipLogin()">Continue without signing in</span>
+
+    <!-- ===== CONTACT PAGE ===== -->
+    <div id="page-contact" class="page contact-page">
+      <h1 class="page-title">Contact / Feedback</h1>
+      <p class="page-subtitle">We'd love to hear from you</p>
+      <div class="contact-glass">
+        <div id="contact-form-wrap">
+          <div class="contact-grid">
+            <div class="contact-row"><input id="c-name" class="contact-input" placeholder="Your Name"><input
+                id="c-email" class="contact-input" placeholder="Email"></div>
+            <input id="c-subject" class="contact-input" placeholder="Subject">
+            <textarea id="c-msg" class="contact-input" placeholder="Your message..."></textarea>
+            <button class="submit-btn" onclick="submitContact()">Send Message &#8594;</button>
+          </div>
+        </div>
+        <div id="contact-success" class="contact-success">
+          <h3>Message Sent</h3>
+          <p style="color:var(--text-muted)">We'll get back to you soon.</p>
+          <button class="submit-btn" style="margin-top:14px;max-width:200px" onclick="resetContact()">Send
+            Another</button>
+        </div>
+      </div>
+    </div>
+
   </div>
-</div>
 
-<!-- App -->
-<div id="app">
-
-  <!-- Top Bar (minimal, like studywithme.io) -->
-  <div class="top-bar">
-    <div class="brand">Student Hub</div>
-    <div class="top-right">
-      <span id="clock" style="font-family:'Space Mono',monospace;font-size:.85rem;opacity:.7">00:00</span>
-      <span id="user-pill" onclick="openSettings()">Guest</span>
-      <button class="top-btn" onclick="openFocus()" title="Focus Mode">&#9673;</button>
-      <button class="top-btn" onclick="openSettings()" title="Settings">&#9881;</button>
-    </div>
-  </div>
-
-  <!-- Center Timer (like Flocus) -->
-  <div class="center-area">
-    <div class="timer-tabs">
-      <button class="timer-tab active" onclick="setTimerMode('pomodoro')">pomodoro</button>
-      <button class="timer-tab" onclick="setTimerMode('short')">short break</button>
-      <button class="timer-tab" onclick="setTimerMode('long')">long break</button>
-    </div>
-    <div id="timer-display">25:00</div>
-    <div class="timer-row">
-      <button id="timer-start-btn" class="timer-btn-start" onclick="toggleTimer()">start</button>
-      <button class="timer-icon-btn" onclick="resetTimer()" title="Reset">&#8634;</button>
-      <button class="timer-icon-btn" onclick="openSettings()" title="Settings">&#9881;</button>
-    </div>
-    <div id="pomo-dots" class="pomo-dots">
-      <div class="pomo-dot"></div><div class="pomo-dot"></div><div class="pomo-dot"></div><div class="pomo-dot"></div>
-    </div>
-  </div>
-
-  <!-- Bottom Nav (floating pill) -->
-  <nav class="nav-bar">
-    <button class="nav-tab" onclick="showModule('dashboard',this)">Dashboard</button>
-    <button class="nav-tab" onclick="showModule('tasks',this)">Tasks</button>
-    <button class="nav-tab" onclick="showModule('notes',this)">Notes</button>
-    <button class="nav-tab" onclick="showModule('birthdays',this)">Birthdays</button>
-    <button class="nav-tab" onclick="showModule('contact',this)">Contact</button>
-  </nav>
-
-  <!-- Music Widget (bottom-left) -->
+  <!-- Music Widget -->
   <div class="music-widget">
-    <button class="m-btn" onclick="prevTrack()">&#9664;</button>
-    <button id="widget-play" class="m-btn play" onclick="toggleMusic()">&#9654;</button>
-    <button class="m-btn" onclick="nextTrack()">&#9654;</button>
-    <span id="widget-track" class="track-name">--</span>
+    <span class="music-icon">&#9835;</span>
+    <div class="music-info">
+      <div id="widget-track" class="track-name">--</div>
+      <div id="widget-sub" class="track-sub">Lo-fi Study Music</div>
+    </div>
+    <div class="music-btns">
+      <button class="m-btn" onclick="prevTrack()">&#9198;</button>
+      <button id="widget-play" class="m-btn play" onclick="toggleMusic()">&#9654;</button>
+      <button class="m-btn" onclick="nextTrack()">&#9197;</button>
+    </div>
+    <input type="range" id="vol-range" class="vol-slider" min="0" max="1" step="0.05" value="0.4"
+      oninput="setVolume(this.value)">
   </div>
   <audio id="audioPlayer" loop></audio>
 
+  <!-- Bottom Right -->
+  <div class="bottom-right">
+    <button class="flocus-btn" onclick="goFlocus()">Go to Flocus &#8594;</button>
+    <button class="fs-btn" onclick="goFlocus()" title="Fullscreen">&#x26F6;</button>
+  </div>
+
   <!-- Footer -->
   <div class="footer">
-    Soumyadip Debnath &middot; South Asian University &middot; <a href="https://github.com/soumyax007/student_hub" target="_blank">GitHub</a>
+    Made by <strong>Soumyadip Debnath</strong>
+    <span>|</span>
+    GitHub: <a href="https://github.com/soumyax007/student_hub" target="_blank">soumyax007</a>
+    <span>|</span>
+    Student Hub v1.0 &middot; South Asian University
   </div>
 
-</div>
-
-<!-- ====== MODULE PANELS (slide-up) ====== -->
-
-<!-- Dashboard -->
-<div id="mod-dashboard" class="module-panel">
-  <div class="panel-header"><h3>Dashboard</h3><button class="panel-close" onclick="closeModule()">&#10005;</button></div>
-  <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:16px" id="dash-date"></p>
-  <div class="dash-stats">
-    <div class="stat-card"><div class="stat-num" id="stat-sessions">0</div><div class="stat-label">Sessions</div></div>
-    <div class="stat-card"><div class="stat-num" id="stat-tasks">0</div><div class="stat-label">Tasks Done</div></div>
-    <div class="stat-card"><div class="stat-num" id="stat-notes">0</div><div class="stat-label">Notes</div></div>
-    <div class="stat-card"><div class="stat-num" id="stat-bdays">0</div><div class="stat-label">Birthdays</div></div>
-  </div>
-  <h4 style="font-size:.88rem;margin-bottom:8px">Progress</h4>
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
-    <div class="prog-bar" style="flex:1"><div id="prog-fill" class="prog-fill" style="width:0"></div></div>
-    <span id="prog-label" style="font-size:.78rem;color:var(--text-muted)">0 / 0</span>
-  </div>
-  <h4 style="font-size:.88rem;margin-bottom:8px">Upcoming Tasks</h4>
-  <div id="upcoming-tasks"></div>
-</div>
-
-<!-- Tasks -->
-<div id="mod-tasks" class="module-panel">
-  <div class="panel-header"><h3>Task Manager</h3><button class="panel-close" onclick="closeModule()">&#10005;</button></div>
-  <div class="task-header">
-    <input id="task-text" class="task-input" placeholder="Add a new task..." onkeydown="if(event.key==='Enter')addTask()">
-    <input id="task-due" type="date" class="task-input-date">
-    <button class="add-btn" onclick="addTask()">Add</button>
-  </div>
-  <div class="filter-bar">
-    <button class="filter-btn active" onclick="filterTasks('all',this)">All</button>
-    <button class="filter-btn" onclick="filterTasks('pending',this)">Pending</button>
-    <button class="filter-btn" onclick="filterTasks('done',this)">Done</button>
-  </div>
-  <div id="task-list"></div>
-</div>
-
-<!-- Notes -->
-<div id="mod-notes" class="module-panel">
-  <div class="panel-header">
-    <h3>Notes</h3>
-    <div style="display:flex;gap:8px;align-items:center">
-      <input id="note-search" class="task-input" placeholder="Search..." oninput="renderNotes()" style="width:160px;padding:8px 14px;font-size:.8rem">
-      <button class="add-btn" onclick="openNoteEditor()">+ New</button>
-      <button class="panel-close" onclick="closeModule()">&#10005;</button>
-    </div>
-  </div>
-  <div id="notes-grid" class="notes-grid"></div>
-</div>
-
-<!-- Birthdays -->
-<div id="mod-birthdays" class="module-panel">
-  <div class="panel-header"><h3>Birthday Reminders</h3><button class="panel-close" onclick="closeModule()">&#10005;</button></div>
-  <div class="task-header">
-    <input id="bday-name" class="task-input" placeholder="Friend's name">
-    <input id="bday-date" type="date" class="task-input-date">
-    <button class="add-btn" onclick="addBirthday()">Add</button>
-  </div>
-  <div id="bday-list"></div>
-</div>
-
-<!-- Contact -->
-<div id="mod-contact" class="module-panel">
-  <div class="panel-header"><h3>Contact / Feedback</h3><button class="panel-close" onclick="closeModule()">&#10005;</button></div>
-  <div id="contact-form-wrap">
-    <div class="contact-grid">
-      <div class="contact-row"><input id="c-name" class="contact-input" placeholder="Your Name"><input id="c-email" class="contact-input" placeholder="Email"></div>
-      <input id="c-subject" class="contact-input" placeholder="Subject">
-      <textarea id="c-msg" class="contact-input" placeholder="Your message..."></textarea>
-      <button class="add-btn" onclick="submitContact()">Send Message</button>
-    </div>
-  </div>
-  <div id="contact-success" class="contact-success">
-    <h3>Message Sent</h3><p style="color:var(--text-muted)">We'll get back to you soon.</p>
-    <button class="add-btn" style="margin-top:14px" onclick="resetContact()">Send Another</button>
-  </div>
-</div>
-
-<!-- Note Editor Overlay -->
-<div id="noteEditorOverlay" class="note-editor-overlay">
-  <div class="note-editor">
-    <input id="note-title-input" placeholder="Note title...">
-    <textarea id="note-body-input" placeholder="Write your note..."></textarea>
-    <div style="display:flex;gap:10px;justify-content:flex-end">
-      <button class="btn-close" onclick="closeNoteEditor()">Cancel</button>
-      <button class="btn-save" onclick="saveNote()">Save</button>
-    </div>
-  </div>
-</div>
-
-<!-- Settings Modal (Flocus-style) -->
-<div id="settingsOverlay" class="settings-overlay">
-  <div class="settings-modal" style="position:relative">
-    <button class="settings-close" onclick="closeSettings()">&#10005;</button>
-    <div class="settings-nav">
-      <button class="settings-nav-item active" onclick="switchSettingsTab('general',this)">General</button>
-      <button class="settings-nav-item" onclick="switchSettingsTab('timers',this)">Timers</button>
-      <button class="settings-nav-item" onclick="switchSettingsTab('sounds',this)">Sounds</button>
-      <button class="settings-nav-item" onclick="switchSettingsTab('account',this)">Account</button>
-    </div>
-    <div class="settings-content">
-      <!-- General -->
-      <div id="set-general" class="settings-section active">
-        <div class="set-group">
-          <label>Background Theme</label>
-          <div class="bg-thumbs">
-            <div id="thumb-city" class="bg-thumb selected" onclick="setBg('city')" style="background-image:url('assets/images/bg-city.jpg')"><span class="bg-thumb-label">City</span></div>
-            <div id="thumb-meadow" class="bg-thumb" onclick="setBg('meadow')" style="background-image:url('assets/images/bg-meadow.jpg')"><span class="bg-thumb-label">Meadow</span></div>
-            <div id="thumb-sunset" class="bg-thumb" onclick="setBg('sunset')" style="background-image:url('assets/images/bg-sunset.jpg')"><span class="bg-thumb-label">Sunset</span></div>
+  <!-- Settings Modal -->
+  <div id="settingsOverlay" class="settings-overlay">
+    <div class="settings-modal">
+      <button class="settings-close" onclick="closeSettings()">&#10005;</button>
+      <div class="settings-nav">
+        <button class="settings-nav-item active" onclick="switchSettingsTab('general',this)">General</button>
+        <button class="settings-nav-item" onclick="switchSettingsTab('timers',this)">Timers</button>
+        <button class="settings-nav-item" onclick="switchSettingsTab('sounds',this)">Sounds</button>
+        <button class="settings-nav-item" onclick="switchSettingsTab('account',this)">Account</button>
+      </div>
+      <div class="settings-content">
+        <!-- General -->
+        <div id="set-general" class="settings-section active">
+          <div class="set-group">
+            <label>Background Theme</label>
+            <div class="bg-thumbs">
+              <div id="thumb-city" class="bg-thumb selected" onclick="setBg('city')"
+                style="background-image:url('assets/images/bg-city.jpg')"><span class="bg-thumb-label">City</span></div>
+              <div id="thumb-meadow" class="bg-thumb" onclick="setBg('meadow')"
+                style="background-image:url('assets/images/bg-meadow.jpg')"><span class="bg-thumb-label">Meadow</span>
+              </div>
+              <div id="thumb-sunset" class="bg-thumb" onclick="setBg('sunset')"
+                style="background-image:url('assets/images/bg-sunset.jpg')"><span class="bg-thumb-label">Sunset</span>
+              </div>
+            </div>
+          </div>
+          <div class="toggle-row"><span>Notifications</span>
+            <div id="notif-toggle" class="toggle" onclick="toggleNotif()"></div>
           </div>
         </div>
-        <div class="toggle-row"><span>Notifications</span><div id="notif-toggle" class="toggle" onclick="toggleNotif()"></div></div>
-      </div>
-      <!-- Timers -->
-      <div id="set-timers" class="settings-section">
-        <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px">
-          <div class="set-group"><label>Pomodoro</label><input id="set-pomodoro" type="number" min="1" max="120" value="25"><div class="sub-label">minutes</div></div>
-          <div class="set-group"><label>Short Break</label><input id="set-short" type="number" min="1" max="30" value="5"><div class="sub-label">minutes</div></div>
-          <div class="set-group"><label>Long Break</label><input id="set-long" type="number" min="1" max="60" value="15"><div class="sub-label">minutes</div></div>
-        </div>
-        <div class="toggle-row">
-          <div>
-            <span>Use the Pomodoro sequence:</span>
-            <div class="sub-label" style="margin-top:4px">Pomodoro &#8594; short break, repeat 4x, then one long break</div>
+        <!-- Timers -->
+        <div id="set-timers" class="settings-section">
+          <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:16px">
+            <div class="set-group"><label>Pomodoro</label><input id="set-pomodoro" type="number" min="1" max="120"
+                value="25">
+              <div class="sub-label">minutes</div>
+            </div>
+            <div class="set-group"><label>Short Break</label><input id="set-short" type="number" min="1" max="30"
+                value="5">
+              <div class="sub-label">minutes</div>
+            </div>
+            <div class="set-group"><label>Long Break</label><input id="set-long" type="number" min="1" max="60"
+                value="15">
+              <div class="sub-label">minutes</div>
+            </div>
           </div>
-          <div id="seq-toggle" class="toggle on" onclick="toggleSeq()"></div>
+          <div class="toggle-row">
+            <div><span>Use the Pomodoro sequence:</span>
+              <div class="sub-label" style="margin-top:4px">Pomodoro &#8594; short break, repeat 4x, then long break
+              </div>
+            </div>
+            <div id="seq-toggle" class="toggle on" onclick="toggleSeq()"></div>
+          </div>
         </div>
-        <p style="font-size:.75rem;color:var(--text-muted);margin-top:12px">Number of Pomodoros complete is indicated with dots under 'Pomodoro'</p>
-      </div>
-      <!-- Sounds -->
-      <div id="set-sounds" class="settings-section">
-        <div class="set-group">
-          <label>Volume</label>
-          <input type="range" min="0" max="1" step="0.05" value="0.4" oninput="setVolume(this.value)" style="width:200px">
+        <!-- Sounds -->
+        <div id="set-sounds" class="settings-section">
+          <div class="set-group"><label>Volume</label><input type="range" min="0" max="1" step="0.05" value="0.4"
+              oninput="setVolume(this.value)" style="width:200px" class="vol-slider"></div>
+          <div class="set-group"><label>Tracks</label></div>
+          <div id="sound-track-list"></div>
         </div>
-        <div class="set-group"><label>Tracks</label></div>
-        <div id="sound-track-list"></div>
-      </div>
-      <!-- Account -->
-      <div id="set-account" class="settings-section">
-        <p style="margin-bottom:12px;color:var(--text-muted);font-size:.88rem">Sync your timer and theme settings across all your devices with an account!</p>
-        <div style="margin-bottom:12px"><strong id="account-name">Guest</strong><br><span id="account-email" style="font-size:.82rem;color:var(--text-muted)">Not signed in</span></div>
-      </div>
-      <div class="bottom-btns">
-        <button class="btn-danger" onclick="resetAll()">Reset all</button>
-        <button class="btn-close" onclick="closeSettings()">Close</button>
-        <button class="btn-save" onclick="saveSettings()">Save changes</button>
+        <!-- Account (styled like reference) -->
+        <div id="set-account" class="settings-section">
+          <div class="auth-card">
+            <div class="auth-card-header">
+              <h2>Student Hub</h2>
+              <p>Smart Study &amp; Productivity Portal</p>
+            </div>
+            <div class="auth-tabs">
+              <button id="authTabLogin" class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+              <button id="authTabRegister" class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+            </div>
+            <!-- Login -->
+            <div id="loginForm">
+              <label class="auth-label">Email</label>
+              <input id="login-email" class="auth-input" type="email" placeholder="example@gmail.com">
+              <label class="auth-label">Password</label>
+              <input id="login-pass" class="auth-input" type="password" placeholder="">
+              <div id="login-err" class="auth-err"></div>
+              <button class="auth-submit" onclick="doLogin()">Log In &#8594;</button>
+            </div>
+            <!-- Register -->
+            <div id="registerForm" style="display:none">
+              <label class="auth-label">Name</label>
+              <input id="reg-name" class="auth-input" placeholder="Your name">
+              <label class="auth-label">Email</label>
+              <input id="reg-email" class="auth-input" type="email" placeholder="example@gmail.com">
+              <label class="auth-label">Password</label>
+              <input id="reg-pass" class="auth-input" type="password" placeholder="">
+              <div id="reg-err" class="auth-err"></div>
+              <button class="auth-submit" onclick="doRegister()">Create Account &#8594;</button>
+            </div>
+            <!-- Logged in -->
+            <div id="loggedInSection" style="display:none">
+              <p style="margin-bottom:6px"><strong id="account-name">Guest</strong></p>
+              <p style="font-size:.82rem;color:var(--text-muted)" id="account-email">Not signed in</p>
+              <button class="auth-submit" style="margin-top:16px" onclick="doLogout()">Log out</button>
+            </div>
+            <p class="auth-help">Having trouble? Reach out at <a
+                href="mailto:support@studenthub.com">support@studenthub.com</a></p>
+          </div>
+        </div>
+        <!-- Bottom buttons -->
+        <div class="bottom-btns">
+          <button class="btn-danger" onclick="resetAll()">Reset all</button>
+          <button class="btn-close" onclick="closeSettings()">Close</button>
+          <button class="btn-save" onclick="saveSettings()">Save changes</button>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<!-- Focus Mode Overlay -->
-<div id="focusOverlay" class="focus-overlay">
-  <button class="focus-exit" onclick="closeFocus()">&#10005;</button>
-  <div class="focus-label">Focus Mode</div>
-  <div style="display:flex;gap:6px;margin-bottom:20px">
-    <button class="timer-tab focus-tab active" onclick="setFocusMode('pomodoro')">pomodoro</button>
-    <button class="timer-tab focus-tab" onclick="setFocusMode('short')">short break</button>
-    <button class="timer-tab focus-tab" onclick="setFocusMode('long')">long break</button>
-  </div>
-  <div id="focus-display" class="focus-timer">25:00</div>
-  <div class="timer-row">
-    <button id="focus-start" class="timer-btn-start" onclick="toggleFocus()">start</button>
-    <button class="timer-icon-btn" onclick="resetFocus()">&#8634;</button>
-  </div>
-</div>
-
-<script src="js/app.js"></script>
-<script>
-// Build sound track list in settings
-(function(){
-  const el=document.getElementById('sound-track-list');if(!el)return;
-  TRACKS.forEach((t,i)=>{
-    const d=document.createElement('div');
-    d.style.cssText='display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);cursor:pointer;';
-    d.innerHTML='<span style="font-size:.82rem;color:var(--text-muted)">&#9834;</span><span style="flex:1;font-size:.85rem">'+t.name+'</span>';
-    d.onclick=()=>{loadTrack(i);if(!state.musicPlaying)toggleMusic()};
-    el.appendChild(d);
-  });
-  // Set dashboard date
-  const dd=document.getElementById('dash-date');
-  if(dd)dd.textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-})();
-</script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const el = document.getElementById('sound-track-list'); if (!el) return;
+      TRACKS.forEach((t, i) => {
+        const d = document.createElement('div');
+        d.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);cursor:pointer;';
+        d.innerHTML = '<span style="font-size:.82rem;color:var(--text-muted)">&#9834;</span><span style="flex:1;font-size:.85rem">' + t.name + '</span><span style="font-size:.72rem;color:var(--text-muted)">' + t.sub + '</span>';
+        d.onclick = () => { loadTrack(i); if (!state.musicPlaying) toggleMusic() };
+        el.appendChild(d);
+      });
+    })();
+  </script>
 </body>
+
 </html>
